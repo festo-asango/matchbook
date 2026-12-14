@@ -1,0 +1,44 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-test:
+    name: ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: "Linux GCC", os: ubuntu-latest, cxx: g++, werror: "ON" }
+          - { name: "Linux Clang", os: ubuntu-latest, cxx: clang++, werror: "ON" }
+          - { name: "macOS Clang", os: macos-latest, cxx: clang++, werror: "ON" }
+          - { name: "Windows MSVC", os: windows-latest, cxx: "", werror: "OFF" }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure
+        shell: bash
+        run: |
+          if [ -n "${{ matrix.cxx }}" ]; then export CXX=${{ matrix.cxx }}; fi
+          cmake -S . -B build -DMATCHBOOK_WERROR=${{ matrix.werror }} -DCMAKE_BUILD_TYPE=Release
+      - name: Build
+        run: cmake --build build --config Release
+      - name: Test
+        run: ctest --test-dir build -C Release --output-on-failure
+      - name: Benchmark (smoke)
+        shell: bash
+        run: |
+          exe=build/matchbook_bench; [ -f build/Release/matchbook_bench.exe ] && exe=build/Release/matchbook_bench.exe
+          $exe 300000
+
+  sanitizers:
+    name: ASan + UBSan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -S . -B build -DMATCHBOOK_SANITIZE=ON -DMATCHBOOK_WERROR=ON -DCMAKE_BUILD_TYPE=Debug
+      - run: cmake --build build
+      - run: ctest --test-dir build --output-on-failure
