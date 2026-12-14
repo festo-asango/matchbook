@@ -2,7 +2,7 @@
 
 **A fast limit-order-book matching engine in modern C++17: the core of a stock exchange.**
 
-![CI](https://github.com/sharp-boy799/matchbook/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/festo-asango/matchbook/actions/workflows/ci.yml/badge.svg)
 ![C++17](https://img.shields.io/badge/C%2B%2B-17-blue)
 ![Platforms](https://img.shields.io/badge/platform-linux%20%7C%20macos%20%7C%20windows-lightgrey)
 ![Dependencies](https://img.shields.io/badge/dependencies-none-brightgreen)
